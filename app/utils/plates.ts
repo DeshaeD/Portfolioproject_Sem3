@@ -15,13 +15,15 @@ const layouts = [
     cross: { x: 5, y: 1 },
     columns: { media: '1 / span 4', text: '6 / span 6' },
     ratio: '4 / 5',
+    mobileRatio: '6 / 7',
     textOffset: 1,
   },
   {
     numeralSide: 'left',
-    cross: { x: 5, y: 1 },
+    cross: { x: 4, y: 1 },
     columns: { media: '7 / span 6', text: '1 / span 5' },
     ratio: '6 / 4',
+    mobileRatio: '6 / 4',
     textOffset: 2,
   },
   {
@@ -29,12 +31,18 @@ const layouts = [
     cross: { x: 6, y: 1 },
     columns: { media: '1 / span 5', text: '7 / span 5' },
     ratio: '5 / 4',
+    mobileRatio: '6 / 5',
     textOffset: 1,
   },
 ] as const
 
+/** A phone screen is 4 x 9 cells on every screen size, against the same side as the layout's other images. */
+const phoneRatio = '4 / 9'
+
 export function projectToPlate(row: ProjectRow, index: number): Plate {
   const layout = layouts[index % layouts.length]!
+  const isPhone = Boolean(row.image_url) && row.image_format === 'phone'
+  const phoneColumns = layout.numeralSide === 'left' ? '9 / span 4' : '1 / span 4'
   const numeral = String(index + 1).padStart(2, '0')
 
   return {
@@ -44,16 +52,19 @@ export function projectToPlate(row: ProjectRow, index: number): Plate {
     kicker: row.kicker ? `Project ${numeral} — ${row.kicker}` : `Project ${numeral}`,
     title: [
       { text: row.title_top, style: row.title_top_style },
-      { text: row.title_bottom, style: row.title_bottom_style },
+      // The second line is optional: spreading an empty array adds nothing.
+      ...(row.title_bottom ? [{ text: row.title_bottom, style: row.title_bottom_style }] : []),
     ],
     body: row.body,
-    chips: row.tools.map(label => ({ label })),
+    chips: row.tools.map(label => ({ label, highlight: true })),
     media: row.image_url
-      ? { kind: 'image', src: row.image_url, alt: row.image_alt ?? '' }
+      ? { kind: 'image', src: row.image_url, alt: row.image_alt ?? '', phone: isPhone }
       : { kind: 'placeholder' },
-    ratio: layout.ratio,
+    ratio: isPhone ? phoneRatio : layout.ratio,
+    mobileRatio: isPhone ? phoneRatio : layout.mobileRatio,
+    liveUrl: row.live_url ?? undefined,
     caption: `Fig. ${numeral} — ${row.caption ?? row.title_top}`,
-    columns: { ...layout.columns },
+    columns: { ...layout.columns, ...(isPhone && { media: phoneColumns }) },
     textOffset: layout.textOffset,
   }
 }

@@ -3,18 +3,16 @@
     <TopBar />
     <HeroSection />
     <!-- 3 cells tall: the hero title hangs into the top of this band. -->
-    <MarqueeStrip :words="strips.roles" variant="coral" :rows="3" />
+    <MarqueeStrip :words="strips.about" variant="coral" :repeat="16" :rows="3" />
 
     <ProjectPlate :plate="about" />
+
+    <MarqueeStrip :words="strips.work" variant="dark" separator="dash" :repeat="16" />
 
     <div id="work">
       <p v-if="error" class="wrap tag co status">Projects could not be loaded right now.</p>
 
-      <template v-for="(plate, i) in plates" :key="plate.numeral">
-        <ProjectPlate :plate="plate" />
-        <!-- One motto strip after the first project; whitespace separates the rest. -->
-        <MarqueeStrip v-if="i === 0" :words="strips.motto" variant="dark" separator="dash" :repeat="6" />
-      </template>
+      <ProjectPlate v-for="plate in plates" :key="plate.numeral" :plate="plate" />
     </div>
 
     <SiteFooter />
@@ -33,5 +31,10 @@ const plates = computed(() => projects.value.map(projectToPlate))
 </script>
 
 <style scoped>
-.status { padding-block: var(--grid); }
+/* Whole cells, like every other block: anything else here pushes the footer off the grid. */
+.status {
+  display: flex;
+  align-items: center;
+  height: calc(var(--grid) * 2);
+}
 </style>

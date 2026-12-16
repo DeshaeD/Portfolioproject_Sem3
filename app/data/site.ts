@@ -9,7 +9,7 @@ export interface TitleLine {
 }
 
 export type PlateMedia =
-  | { kind: 'image'; src: string; alt: string }
+  | { kind: 'image'; src: string; alt: string; phone?: boolean }
   | { kind: 'placeholder' }
 
 export interface Plate {
@@ -26,12 +26,20 @@ export interface Plate {
   media: PlateMedia
   /** Media width / height in grid cells, e.g. '4 / 3' for a 4-column image 3 cells tall. */
   ratio: string
+  /** Same, for small screens, where media is always 6 cells wide. */
+  mobileRatio: string
+  /** Link to the live product. Without it, no button is shown. */
+  liveUrl?: string
   caption: string
   /** Grid column spans for the media and text blocks on desktop. */
   columns: { media: string; text: string }
   /** Push the text block down by this many grid cells. */
   textOffset: number
 }
+
+/** Portrait in the hero. While this is null, the hero shows a placeholder. */
+// When the photo is ready: put it in public/img and use { src: '/img/portrait.jpg', alt: '…' }
+export const heroPhoto: { src: string; alt: string } | null = null
 
 export const about: Plate = {
   id: 'about',
@@ -50,14 +58,16 @@ export const about: Plate = {
   ],
   media: { kind: 'placeholder' },
   ratio: '6 / 5',
+  mobileRatio: '6 / 4',
   caption: 'Fig. 00 — Workspace',
   columns: { media: '1 / span 6', text: '8 / span 5' },
   textOffset: 1,
 }
 
+/** Each strip announces the section below it; the jump nav uses the same words. */
 export const strips = {
-  roles: ['Frontend developer', 'Interface builder', 'React native'],
-  motto: ['Manifest', 'Connect', 'Discover'],
+  about: ['Manifest'],
+  work: ['Discover'],
 }
 
 export interface JumpLink {
@@ -66,12 +76,14 @@ export interface JumpLink {
   dest: string
   bg: string
   fg: string
+  /** Point the arrow up instead of right. */
+  up?: boolean
 }
 
 export const jumpLinks: JumpLink[] = [
-  { href: '#work', word: 'Manifest', dest: 'Selected work', bg: 'var(--coral)', fg: 'var(--ink-deep)' },
-  { href: '#contact', word: 'Connect', dest: 'Mail and elsewhere', bg: 'var(--paper)', fg: 'var(--ink-deep)' },
-  { href: '#about', word: 'Discover', dest: '00 / Who builds this', bg: 'var(--ink-deep)', fg: 'var(--coral)' },
+  { href: '#about', word: 'Manifest', dest: '00 / Who builds this', bg: 'var(--coral)', fg: 'var(--ink-deep)' },
+  { href: '#work', word: 'Discover', dest: 'Selected work', bg: 'var(--ink-deep)', fg: 'var(--coral)' },
+  { href: '#top', word: 'Ascend', dest: 'Back to the top', bg: 'var(--paper)', fg: 'var(--ink-deep)', up: true },
 ]
 
 // TODO: replace with your real address and profile URLs.

@@ -1,5 +1,5 @@
 <template>
-  <div class="wrap topbar">
+  <div id="top" class="wrap topbar">
     <span class="tag">Deshae Dekker</span>
     <span class="tag mid">Frontend developer — Fontys ICT</span>
     <span class="tag co">Portfolio / {{ year }}</span>

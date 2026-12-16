@@ -2,14 +2,17 @@
   <div class="stripwrap" :style="{ '--rows': rows }" aria-hidden="true">
     <div class="strip" :class="variant">
       <div class="rail">
-        <template v-for="(word, i) in rail" :key="i">
-          <span class="word">{{ word }}</span>
-          <!-- Drawn shapes instead of text glyphs: a glyph's position depends on the font that renders it. -->
-          <svg v-if="separator === 'star'" class="sep star" viewBox="0 0 20 20">
-            <path d="M10 0 C11 7 13 9 20 10 C13 11 11 13 10 20 C9 13 7 11 0 10 C7 9 9 7 10 0 Z" />
-          </svg>
-          <span v-else class="sep dash" />
-        </template>
+        <!-- Two identical halves: sliding the rail by -50% lands on the same picture, so the loop is seamless. -->
+        <div v-for="half in 2" :key="half" class="half">
+          <template v-for="(word, i) in items" :key="i">
+            <span class="word">{{ word }}</span>
+            <!-- Drawn shapes instead of text glyphs: a glyph's position depends on the font that renders it. -->
+            <svg v-if="separator === 'star'" class="sep star" viewBox="0 0 20 20">
+              <path d="M10 0 C11 7 13 9 20 10 C13 11 11 13 10 20 C9 13 7 11 0 10 C7 9 9 7 10 0 Z" />
+            </svg>
+            <span v-else class="sep dash" />
+          </template>
+        </div>
       </div>
     </div>
   </div>
@@ -31,11 +34,7 @@ const props = withDefaults(defineProps<{
   rows: 2,
 })
 
-// The rail holds the content twice; sliding it by -50% then lands on an identical frame, so the loop is seamless.
-const rail = computed(() => {
-  const half = Array.from({ length: props.repeat }, () => props.words).flat()
-  return [...half, ...half]
-})
+const items = computed(() => Array.from({ length: props.repeat }, () => props.words).flat())
 </script>
 
 <style scoped>
@@ -55,12 +54,31 @@ const rail = computed(() => {
   z-index: 2;
 }
 
-.strip { overflow: hidden; }
+/*
+ * 10% longer than the page on both sides, so the tilted ends always fall outside the screen.
+ * container-type makes 100cqw inside the strip mean "the strip's own width".
+ */
+.strip {
+  width: 120%;
+  margin-inline: -10%;
+  overflow: hidden;
+  container-type: inline-size;
+}
 
-/* Flex + align-items centres words and separators on the same middle line. */
-.rail {
+/*
+ * A half is never narrower than the strip, so the words can't run out on a wide or zoomed-out
+ * window: space-around spreads them instead. align-items centres words and separators.
+ */
+.half {
+  flex: none;
   display: flex;
   align-items: center;
+  justify-content: space-around;
+  min-width: 100cqw;
+}
+
+.rail {
+  display: flex;
   width: max-content;
   white-space: nowrap;
   padding-block: 0.42em;

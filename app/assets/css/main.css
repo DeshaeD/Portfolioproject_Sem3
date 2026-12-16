@@ -114,6 +114,13 @@ a:focus-visible {
 .body {
   font-size: clamp(14px, 1.08vw, 17px);
   line-height: 1.68;
+  /*
+   * Body text on the grid: each cell holds a whole number of lines (as many ~25px lines as fit),
+   * and text-box trims the space above the first line, so its capitals start at the block's top edge.
+   * Browsers without length / length division keep the 1.68 above.
+   */
+  line-height: calc(var(--grid) / round(nearest, var(--grid) / 25px, 1));
+  text-box: trim-both cap alphabetic;
   color: #d6d4d0;
   max-width: 46ch;
   font-weight: 300;

@@ -44,6 +44,8 @@ footer { position: relative; }
 
 /* One cell above, at least one below: room for the "Jump to" label that hangs above the nav. */
 .contact { padding-block: var(--grid); }
+/* Capitals start exactly on the grid line, like the paragraph beside it. */
+.contact .tag:first-child { text-box: trim-start cap alphabetic; }
 
 .big {
   font-size: clamp(15px, 1.5vw, 21px);

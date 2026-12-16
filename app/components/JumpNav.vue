@@ -14,7 +14,7 @@
             <span class="word">{{ link.word }}</span>
             <span class="dest">{{ link.dest }}</span>
           </span>
-          <span class="go" aria-hidden="true">
+          <span class="go" :class="{ up: link.up }" aria-hidden="true">
             <svg viewBox="0 0 48 48" fill="none">
               <path d="M8 24h30M26 12l12 12-12 12" stroke="currentColor" stroke-width="4" stroke-linecap="square" />
             </svg>
@@ -137,6 +137,7 @@ defineProps<{ links: JumpLink[] }>()
   height: auto;
   flex: none;
 }
+.go.up svg { transform: rotate(-90deg); }
 
 @media (max-width: 860px) {
   .filler { display: none; }

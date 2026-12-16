@@ -6,11 +6,8 @@
     </div>
 
     <div class="photo">
-      <img
-        src="/img/hero.jpg"
-        alt="Black-and-white photo of a man in sunglasses holding up strands of spaghetti over a bowl"
-        fetchpriority="high"
-      >
+      <img v-if="heroPhoto" :src="heroPhoto.src" :alt="heroPhoto.alt" fetchpriority="high">
+      <PlaceholderBox v-else class="hero-placeholder" label="Portrait of Deshae Dekker, coming soon" />
       <div class="hero-meta tag">52.37° N / 5.22° E</div>
     </div>
 
@@ -19,6 +16,10 @@
     </div>
   </section>
 </template>
+
+<script setup lang="ts">
+import { heroPhoto } from '~/data/site'
+</script>
 
 <style scoped>
 /*
@@ -71,7 +72,17 @@
   filter: grayscale(1) contrast(1.18) brightness(0.92);
 }
 
-.photo::after {
+/* Darker than the project placeholders, so the coral title on top stays readable. */
+.hero-placeholder {
+  --box: var(--ink-deep);
+  --box-line: rgb(236 234 230 / 0.22);
+  height: 100%;
+}
+
+.photo img + .hero-meta { mix-blend-mode: difference; }
+
+/* Darkens the photo towards the title; the placeholder doesn't need it. */
+.photo:has(img)::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -84,7 +95,6 @@
   top: calc(var(--grid) / 4);
   z-index: 1;
   color: var(--paper);
-  mix-blend-mode: difference;
 }
 
 /* Hangs off the bottom edge so the title bleeds into the next section. */

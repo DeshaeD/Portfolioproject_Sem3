@@ -14,21 +14,16 @@
 
     <div ref="content" class="content">
       <div class="plate-grid">
-        <figure class="col" :style="{ '--col': plate.columns.media, '--ratio': plate.ratio }">
+        <figure class="col" :style="{ '--col': plate.columns.media, '--ratio': plate.ratio, '--mobile-ratio': plate.mobileRatio }">
           <img
             v-if="plate.media.kind === 'image'"
             class="shot"
+            :class="{ phone: plate.media.phone }"
             :src="plate.media.src"
             :alt="plate.media.alt"
             loading="lazy"
           >
-          <!-- Placeholder: a crossed-out box, like a wireframe, until a real screenshot exists. -->
-          <div v-else class="shot placeholder" role="img" aria-label="Image coming soon">
-            <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-              <line x1="0" y1="0" x2="100" y2="100" />
-              <line x1="100" y1="0" x2="0" y2="100" />
-            </svg>
-          </div>
+          <PlaceholderBox v-else class="shot" />
           <figcaption class="tag">{{ plate.caption }}</figcaption>
         </figure>
 
@@ -61,6 +56,15 @@
               {{ chip.label }}
             </li>
           </ul>
+
+          <a
+            v-if="plate.liveUrl"
+            class="chip live"
+            :href="plate.liveUrl"
+            target="_blank"
+            rel="noopener"
+            :aria-label="`View live: ${plate.title.map(line => line.text).join(' ')} (opens in a new tab)`"
+          >View live ↗</a>
         </div>
       </div>
     </div>
@@ -160,22 +164,14 @@ figcaption {
   width: 100%;
   aspect-ratio: var(--ratio);
   object-fit: cover;
-  background: #d7d5d1;
 }
 
-.placeholder { position: relative; }
-
-.placeholder svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-.placeholder line {
-  stroke: rgb(0 0 0 / 0.18);
-  stroke-width: 1;
-  vector-effect: non-scaling-stroke;
-}
+/*
+ * A phone screen, with nothing behind it: the grid shows around its rounded corners.
+ * 4 x 9 cells is slightly narrower than a phone, so cover trims a few pixels off the sides.
+ * The radius is in cells too, so it scales along and hides the screenshot's own corners.
+ */
+.phone { border-radius: calc(var(--grid) * 0.56); }
 
 .text { padding-top: calc(var(--grid) * var(--offset)); }
 
@@ -205,14 +201,14 @@ figcaption {
 
 .body-inner {
   display: flow-root;
-  padding-block: 22px 26px;
+  /* One empty cell after the title, so the first sentence starts in a grid corner. */
+  padding-block: var(--grid) calc(var(--grid) / 3);
 }
 
 /*
  * Chips: half a cell tall and a whole number of cells wide, starting on a grid line.
  * calc-size() rounds the chip's natural width up to whole cells (Chrome/Edge; other
- * browsers keep the natural width). The fill hides grid lines crossing the label; the top
- * and left borders cover the grid lines exactly, and the next line closes the right side.
+ * browsers keep the natural width). The fill hides grid lines crossing the label.
  */
 .meta-row {
   display: flex;
@@ -225,28 +221,46 @@ figcaption {
 .chip {
   display: flex;
   align-items: center;
-  height: calc(var(--grid) / 2);
-  width: calc-size(fit-content, round(up, size, var(--grid)));
+  /*
+   * 1px larger than its cells, with a -1px margin to compensate: the right and bottom borders
+   * then cover the next grid line, and neighbouring chips share a border instead of doubling it.
+   */
+  height: calc(var(--grid) / 2 + 1px);
+  width: calc-size(fit-content, round(up, size, var(--grid)) + 1px);
+  margin: 0 -1px -1px 0;
   padding-inline: 10px;
   background: var(--ink);
-  border: 0 solid var(--line);
-  border-width: 1px 0 1px 1px;
-  font-size: 11px;
+  border: 1px solid var(--line);
+  font-size: clamp(11px, 0.95vw, 14px);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   white-space: nowrap;
   color: var(--mute);
 }
 .chip.on {
+  position: relative; /* above a muted neighbour, so the shared border stays coral */
   border-color: var(--coral);
-  border-right-width: 1px;
   color: var(--coral);
+  font-weight: 500;
 }
 
-/* Mobile: media is the full 6-cell frame, 4 cells tall; the caption hangs in the cell below it. */
+/* Live link: the same cell shape as the chips, half a cell below them, filled to read as a button. */
+.live {
+  justify-content: center;
+  margin-top: calc(var(--grid) / 2);
+  border: 0;
+  background: var(--coral);
+  color: var(--ink-deep);
+  font-weight: 500;
+  transition: background-color 0.2s linear;
+}
+.live:hover { background: var(--paper); }
+
+/* Mobile: media is the full 6-cell frame and a whole number of cells tall; the caption hangs in the cell below it. */
 @media (max-width: 860px) {
   .cross { display: none; }
-  .shot { aspect-ratio: 6 / 4; }
+  .shot { aspect-ratio: var(--mobile-ratio); }
+  .phone { width: calc(var(--grid) * 4); }
   .text { padding-top: calc(var(--grid) * 2); }
 }
 </style>
